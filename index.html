@@ -382,8 +382,8 @@ button.card:hover{border-color:var(--teal)}
     <form class="login-body" id="loginForm">
       <h2>Masuk ke sistem</h2>
       <p class="sub">Masuk dengan email terdaftar — peran dibaca otomatis dari akun.</p>
-      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="rani@damayauraabadi.id" autocomplete="email" required /></div>
-      <div class="field"><label for="loginPass">Kata sandi</label><input id="loginPass" type="password" value="" placeholder="Kata sandi akun" autocomplete="current-password" required /></div>
+      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" value="" placeholder="Email akun" autocomplete="email" required /></div>
+      <div class="field"><label for="loginPass">Kata sandi</label><div style="position:relative"><input id="loginPass" type="password" value="" placeholder="Kata sandi akun" autocomplete="current-password" required style="padding-right:84px" /><button type="button" id="togglePass" aria-label="Perlihatkan kata sandi" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--teal);font-weight:600;cursor:pointer;font-size:12.5px;padding:4px 6px">Lihat</button></div></div>
       <button class="btn btn-primary btn-lg btn-block" type="submit">Masuk ke Dashboard</button>
       <p class="login-note"><button type="button" class="link-btn" id="forgotLink">Lupa password?</button></p>
     </form>
@@ -617,7 +617,7 @@ button.card:hover{border-color:var(--teal)}
         <div class="table-wrap"><table class="data"><thead><tr><th>ID Pengguna</th><th>Nama</th><th>Peran</th><th>Telepon</th><th>Email</th><th>Dibuat</th></tr></thead><tbody id="tentangPenggunaBody">
           <tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">1</span></td><td class="td-main" data-label="Nama"><span class="t-title">Rani Prameswari</span></td><td data-label="Peran">Inventory</td><td data-label="Telepon">0812-3001-4401</td><td data-label="Dibuat">2026-09-14 09:00</td></tr>
           <tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">2</span></td><td class="td-main" data-label="Nama"><span class="t-title">Bima Aditama</span></td><td data-label="Peran">Produksi</td><td data-label="Telepon">0857-2201-7782</td><td data-label="Dibuat">2026-09-14 09:05</td></tr>
-          <tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">4</span></td><td class="td-main" data-label="Nama"><span class="t-title">Damay Saputra</span></td><td data-label="Peran">Owner</td><td data-label="Telepon">0811-7000-2210</td><td data-label="Dibuat">2026-09-14 09:15</td></tr>
+          <tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">4</span></td><td class="td-main" data-label="Nama"><span class="t-title">davidsetiawan</span></td><td data-label="Peran">Owner</td><td data-label="Telepon">0811-7000-2210</td><td data-label="Dibuat">2026-09-14 09:15</td></tr>
           <tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">5</span></td><td class="td-main" data-label="Nama"><span class="t-title">Dedi Kurnia</span></td><td data-label="Peran">Produksi</td><td data-label="Telepon">0821-4455-9031</td><td data-label="Dibuat">2026-09-15 10:20</td></tr>
         </tbody></table></div>
         <div class="sec-title"><h3>Riwayat revisi</h3></div>
@@ -851,10 +851,10 @@ CREATE TABLE detail_pengeluaran_bahan_baku (
 -- ============================================================================
 
 INSERT INTO pengguna (id_pengguna, nama, peran, telepon, password, email) VALUES
-(1, 'Rina', 'Inventory', '081200000001', 'rina1234', 'rina@damayauraabadi.id'),
-(2, 'Budi', 'Produksi', '081200000002', 'budi1234', 'budi@damayauraabadi.id'),
-(3, 'Sari', 'Inventory', '081200000003', 'sari1234', 'sari@damayauraabadi.id'),
-(4, 'Damay Saputra', 'Owner', '081200000004', 'damay1234', 'damay@damayauraabadi.id');
+(1, 'Rina', 'Inventory', '081200000001', 'inventory1234', 'inventory@damayauraabadi.id'),
+(2, 'Budi', 'Produksi', '081200000002', 'produksi1234', 'produksi@damayauraabadi.id'),
+(3, 'Sari', 'Inventory', '081200000003', 'inventory1234', 'inventory2@damayauraabadi.id'),
+(4, 'davidsetiawan', 'Owner', '081200000004', 'davidsetiawan1234', 'davidsetiawan@damayauraabadi.id');
 
 INSERT INTO supplier (id_supplier, nama_supplier, kontak, alamat) VALUES
 (1, 'PT Kain Jaya Tekstil', '021-5550101', 'Tangerang'),
@@ -902,10 +902,10 @@ INSERT INTO detail_pengeluaran_bahan_baku (id_detail_pengeluaran, id_pengeluaran
 var state = {
   role: "Inventory", userId: null, stokTab: "bahan", pengajuanFilter: "Semua", pengajuanSearch: "", pengajuanSort: "baru",
   pengguna: [
-    {id_pengguna:1, nama:"Rani Prameswari", peran:"Inventory", telepon:"0812-3001-4401", password:"rani1234", email:"rani@damayauraabadi.id", created_at:"2026-09-14 09:00"},
-    {id_pengguna:2, nama:"Bima Aditama", peran:"Produksi", telepon:"0857-2201-7782", password:"bima1234", email:"bima@damayauraabadi.id", created_at:"2026-09-14 09:05"},
-    {id_pengguna:4, nama:"Damay Saputra", peran:"Owner", telepon:"0811-7000-2210", password:"damay1234", email:"damay@damayauraabadi.id", created_at:"2026-09-14 09:15"},
-    {id_pengguna:5, nama:"Dedi Kurnia", peran:"Produksi", telepon:"0821-4455-9031", password:"dedi1234", email:"dedi@damayauraabadi.id", created_at:"2026-09-15 10:20"}
+    {id_pengguna:1, nama:"Rani Prameswari", peran:"Inventory", telepon:"0812-3001-4401", password:"inventory1234", email:"inventory@damayauraabadi.id", created_at:"2026-09-14 09:00"},
+    {id_pengguna:2, nama:"Bima Aditama", peran:"Produksi", telepon:"0857-2201-7782", password:"produksi1234", email:"produksi1@damayauraabadi.id", created_at:"2026-09-14 09:05"},
+    {id_pengguna:4, nama:"davidsetiawan", peran:"Owner", telepon:"0811-7000-2210", password:"davidsetiawan1234", email:"davidsetiawan@damayauraabadi.id", created_at:"2026-09-14 09:15"},
+    {id_pengguna:5, nama:"Dedi Kurnia", peran:"Produksi", telepon:"0821-4455-9031", password:"produksi1234", email:"produksi2@damayauraabadi.id", created_at:"2026-09-15 10:20"}
   ],
   bahan: [
     {id_bahan_baku:1, nama_bahan_baku:"Kain Katun Premium", satuan:"meter", stok_saat_ini:120, stok_minimal:50, updated_at:"2026-11-08 08:15"},
@@ -960,7 +960,7 @@ var state = {
 };
 function $(s, r){ return (r||document).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
-function rp(n){ return "Rp " + n.toLocaleString("id-ID"); }
+function rp(n){ return "Rp " + Math.round(Number(n)||0).toLocaleString("id-ID"); }
 /* Preview harga terformat (Rp 20.000) di bawah input harga — P9. */
 document.addEventListener("input", function(e){
   var t = e.target; if(!t || t.getAttribute("data-harga")!=="1") return;
@@ -970,6 +970,24 @@ document.addEventListener("input", function(e){
   pv.textContent = (v > 0) ? rp(v) : "";
 });
 function fmt(n){ return Number(n).toLocaleString("id-ID",{maximumFractionDigits:2}); }
+/* HPP di bidang Inventory (18 Des 2026): HPP bahan = harga rata-rata
+   tertimbang harga beli yang tersedia (harga_rata_rata dari server; di mode
+   DEMO dihitung dari PO oleh hargaRataRataBahan). Nilai stok = stok x HPP.
+   HPP barang jadi = HPP per unit dari batch pengeluaran TERAKHIR untuk
+   barang jadi itu (total HPP bahan batch / target produksi). */
+function hppBahan(it){ var v = (it && it.harga_rata_rata!=null) ? +it.harga_rata_rata : hargaRataRataBahan(it.id_bahan_baku); return v||0; }
+function nilaiStokBahan(it){ return (+it.stok_saat_ini||0) * hppBahan(it); }
+function hppJadi(it){
+  var batches = state.produksi.filter(function(p){ return p.id_barang_jadi===it.id_barang_jadi && (+p.jumlah_target_produksi||0)>0; })
+    .sort(function(a,b){ return b.id_pengeluaran - a.id_pengeluaran; });
+  if(!batches.length) return null;
+  var p = batches[0];
+  var total = p.detail.reduce(function(a,d){ return a + (+d.jumlah||0)*(+d.harga_satuan_bahan||0); }, 0);
+  return {perUnit: total/(+p.jumlah_target_produksi), totalBatch: total, batch: p.no_batch_produksi, idPengeluaran: p.id_pengeluaran};
+}
+function nilaiStokJadi(it){ var h=hppJadi(it); return h ? (+it.stok_saat_ini||0)*h.perUnit : 0; }
+function totalNilaiBahan(){ return state.bahan.reduce(function(a,b){ return a+nilaiStokBahan(b); },0); }
+function totalNilaiJadi(){ return state.jadi.reduce(function(a,b){ return a+nilaiStokJadi(b); },0); }
 function fmtTgl(s){ var m = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return s||""; var bln=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]; return parseInt(m[3],10)+" "+bln[parseInt(m[2],10)-1]+" "+m[1]; }
 function fmtTglJam(s){ var m = String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); if(!m) return s||""; var bln=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]; var t = parseInt(m[3],10)+" "+bln[parseInt(m[2],10)-1]+" "+m[1]; return m[4] ? t+" \u00b7 "+m[4]+":"+m[5] : t; }
 function todayStr(){ var d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -1067,7 +1085,7 @@ document.addEventListener("keydown", function(e){
 });
 
 /* LOGIN */
-var roleNames = {Inventory:"Rani Prameswari", Produksi:"Bima Aditama", Owner:"Damay Saputra"};
+var roleNames = {Inventory:"Rani Prameswari", Produksi:"Bima Aditama", Owner:"davidsetiawan"};
 var roleUserId = {Inventory:1, Produksi:2, Owner:4};
 /* ID pemakai yang sedang login (diset saat login dari email yang diketik).
    Semua pencatatan (id_pengaju, id_penyetuju, id_karyawan_*) memakai ini,
@@ -1106,6 +1124,12 @@ $("#loginForm").addEventListener("submit", function(e){
   /* Transisi keluar dulu (kartu login terangkat), lalu splash berhasil login sebelum aplikasi masuk. */
   $("#screen-login").classList.add("leaving");
   setTimeout(function(){ showLoginSuccess(); }, 450);
+});
+$("#togglePass").addEventListener("click", function(){
+  var p = $("#loginPass"); var show = p.type === "password";
+  p.type = show ? "text" : "password";
+  this.textContent = show ? "Sembunyi" : "Lihat";
+  p.focus();
 });
 function validEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||""); }
 /* LUPA PASSWORD (P9): kode reset 6 digit, berlaku 15 menit. Tidak ada server
@@ -1202,7 +1226,7 @@ function doLogout(){
      masih menyisakan peran dan nama pemakai sebelumnya */
   state.role = "Inventory";
   state.userId = null;
-  $("#loginEmail").value = "rani@damayauraabadi.id";
+  $("#loginEmail").value = "";
   $("#loginPass").value = "";
   toast("Sampai jumpa!");
 }
@@ -1257,8 +1281,8 @@ function renderStok(){
   $$("#stokTabs .tab").forEach(function(x){ x.style.display = canAccess(x.getAttribute("data-tab")) ? "" : "none"; });
   $$(".snav").forEach(function(el){ var k = el.getAttribute("data-nav"); if(k==="bahan" || k==="jadi" || k==="supplier") el.classList.toggle("active", k===state.stokTab); });
   var heads = {
-    bahan:["Bahan Baku","Klik baris untuk detail."],
-    jadi:["Barang Jadi","Stok barang jadi yang ada di gudang. Klik baris untuk detail."],
+    bahan:["Bahan Baku","HPP per satuan dari rata-rata tertimbang harga beli. Klik baris untuk detail."],
+    jadi:["Barang Jadi","Stok barang jadi di gudang beserta HPP per unit dari batch terakhir. Klik baris untuk detail."],
     supplier:["Supplier","Klik baris untuk detail."]
   };
   var hd = heads[state.stokTab] || heads.bahan;
@@ -1278,14 +1302,16 @@ function renderStok(){
     if(!list.length) html = '<div class="empty">Tidak ada hasil untuk pencarian ini.</div>';
   } else if(state.stokTab==="bahan"){
     var list2 = state.bahan.filter(function(i){ return i.nama_bahan_baku.toLowerCase().indexOf(q)>-1; });
-    html = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Bahan</th><th>Nama Bahan</th><th>Satuan</th><th>Stok Saat Ini</th><th>Stok Minimal</th><th>Terakhir Diperbarui</th><th>Status</th></tr></thead><tbody>'
-      + list2.map(function(it){ return '<tr data-item="bahan:'+it.id_bahan_baku+'"><td data-label="ID Bahan"><span class="num">'+it.id_bahan_baku+'</span></td><td class="td-main" data-label="Nama Bahan"><span class="t-title">'+it.nama_bahan_baku+'</span></td><td data-label="Satuan">'+it.satuan+'</td><td data-label="Stok Saat Ini"><div><span class="num">'+fmt(it.stok_saat_ini)+'</span>'+stockBar(it)+'</div></td><td data-label="Stok Minimal">'+fmt(it.stok_minimal)+'</td><td data-label="Terakhir Diperbarui">'+fmtTglJam(it.updated_at)+'</td><td data-label="Status">'+stockChip(it)+'</td></tr>'; }).join("")
+    html = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Bahan</th><th>Nama Bahan</th><th>Satuan</th><th>Stok Saat Ini</th><th>Stok Minimal</th><th>HPP per Satuan</th><th>Nilai Stok (HPP)</th><th>Terakhir Diperbarui</th><th>Status</th></tr></thead><tbody>'
+      + list2.map(function(it){ var hpp=hppBahan(it); return '<tr data-item="bahan:'+it.id_bahan_baku+'"><td data-label="ID Bahan"><span class="num">'+it.id_bahan_baku+'</span></td><td class="td-main" data-label="Nama Bahan"><span class="t-title">'+it.nama_bahan_baku+'</span></td><td data-label="Satuan">'+it.satuan+'</td><td data-label="Stok Saat Ini"><div><span class="num">'+fmt(it.stok_saat_ini)+'</span>'+stockBar(it)+'</div></td><td data-label="Stok Minimal">'+fmt(it.stok_minimal)+'</td><td data-label="HPP per Satuan">'+(hpp>0?rp(hpp):'<span style="color:var(--muted)">Belum ada harga beli</span>')+'</td><td data-label="Nilai Stok (HPP)"><b>'+rp(nilaiStokBahan(it))+'</b></td><td data-label="Terakhir Diperbarui">'+fmtTglJam(it.updated_at)+'</td><td data-label="Status">'+stockChip(it)+'</td></tr>'; }).join("")
       + '</tbody></table></div>';
     if(!list2.length) html = '<div class="empty">Tidak ada hasil untuk pencarian ini.</div>';
+    var tanpaHarga = state.bahan.filter(function(x){ return hppBahan(x)<=0; }).length;
+    html = '<div class="report-total"><div><small>Total nilai stok bahan baku (HPP)</small><b>'+rp(totalNilaiBahan())+'</b></div><div><small>Jenis bahan baku</small><b>'+state.bahan.length+'</b></div><div style="text-align:right"><small>Belum ada harga beli (HPP kosong)</small><b style="font-size:14px">'+tanpaHarga+' jenis</b></div></div>' + html;
   } else {
     var list3 = state.jadi.filter(function(i){ return i.nama_barang_jadi.toLowerCase().indexOf(q)>-1; });
-    html = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Barang</th><th>Nama Barang</th><th>Satuan</th><th>Stok Saat Ini</th><th>Terakhir Diperbarui</th><th>Status</th></tr></thead><tbody>'
-      + list3.map(function(it){ return '<tr data-item="jadi:'+it.id_barang_jadi+'"><td data-label="ID Barang"><span class="num">'+it.id_barang_jadi+'</span></td><td class="td-main" data-label="Nama Barang"><span class="t-title">'+it.nama_barang_jadi+'</span></td><td data-label="Satuan">'+it.satuan+'</td><td data-label="Stok Saat Ini"><span class="num">'+fmt(it.stok_saat_ini)+'</span></td><td data-label="Terakhir Diperbarui">'+fmtTglJam(it.updated_at)+'</td><td data-label="Status">'+stockChip(it)+'</td></tr>'; }).join("")
+    html = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Barang</th><th>Nama Barang</th><th>Satuan</th><th>Stok Saat Ini</th><th>HPP per Unit</th><th>Nilai Stok (HPP)</th><th>Terakhir Diperbarui</th><th>Status</th></tr></thead><tbody>'
+      + list3.map(function(it){ var h=hppJadi(it); return '<tr data-item="jadi:'+it.id_barang_jadi+'"><td data-label="ID Barang"><span class="num">'+it.id_barang_jadi+'</span></td><td class="td-main" data-label="Nama Barang"><span class="t-title">'+it.nama_barang_jadi+'</span></td><td data-label="Satuan">'+it.satuan+'</td><td data-label="Stok Saat Ini"><span class="num">'+fmt(it.stok_saat_ini)+'</span></td><td data-label="HPP per Unit">'+(h?rp(h.perUnit):'<span style="color:var(--muted)">Belum ada batch</span>')+'</td><td data-label="Nilai Stok (HPP)"><b>'+rp(nilaiStokJadi(it))+'</b></td><td data-label="Terakhir Diperbarui">'+fmtTglJam(it.updated_at)+'</td><td data-label="Status">'+stockChip(it)+'</td></tr>'; }).join("")
       + '</tbody></table></div>';
     if(!list3.length) html = '<div class="empty">Tidak ada hasil untuk pencarian ini.</div>';
     /* Ringkasan gudang: total stok_saat_ini barang_jadi dihitung dari tabel
@@ -1293,7 +1319,7 @@ function renderStok(){
        pencariannya, supaya Owner langsung melihat isi gudang. */
     var totJadi = state.jadi.reduce(function(a,x){ return a + (+x.stok_saat_ini || 0); }, 0);
     var habisJadi = state.jadi.filter(function(x){ return (+x.stok_saat_ini || 0) <= 0; }).length;
-    html = '<div class="report-total"><div><small>Total stok barang jadi di gudang</small><b>'+fmt(totJadi)+'</b></div><div><small>Jenis barang jadi</small><b>'+state.jadi.length+'</b></div><div style="text-align:right"><small>Jenis habis (stok 0)</small><b style="font-size:14px">'+habisJadi+'</b></div></div>' + html;
+    html = '<div class="report-total"><div><small>Total stok barang jadi di gudang</small><b>'+fmt(totJadi)+'</b></div><div><small>Total nilai stok barang jadi (HPP)</small><b>'+rp(totalNilaiJadi())+'</b></div><div><small>Jenis barang jadi</small><b>'+state.jadi.length+'</b></div><div style="text-align:right"><small>Jenis habis (stok 0)</small><b style="font-size:14px">'+habisJadi+'</b></div></div>' + html;
   }
   box.innerHTML = html;
   $$("#stokList [data-item]").forEach(function(el){ el.addEventListener("click", function(){ openItemDetail(el.getAttribute("data-item")); }); });
@@ -1310,9 +1336,17 @@ function openItemDetail(key){
     + '<div class="kv"><span>Satuan</span><b>'+it.satuan+'</b></div>'
     + '<div class="kv"><span>Stok saat ini</span><b>'+fmt(it.stok_saat_ini)+' '+it.satuan+'</b></div>'
     + (isBahan ? '<div class="kv"><span>Stok minimal</span><b>'+fmt(it.stok_minimal)+' '+it.satuan+'</b></div>' : '')
+    + (isBahan
+        ? '<div class="kv"><span>HPP per satuan</span><b>'+(hppBahan(it)>0?rp(hppBahan(it))+' / '+it.satuan:'Belum ada harga beli')+'</b></div>'
+          + '<div class="kv"><span>Nilai stok (HPP)</span><b>'+rp(nilaiStokBahan(it))+'</b></div>'
+        : (function(){ var h=hppJadi(it); return h
+            ? '<div class="kv"><span>HPP per unit</span><b>'+rp(h.perUnit)+' / '+it.satuan+'</b></div>'
+              + '<div class="kv"><span>Sumber HPP</span><b>Batch '+h.batch+' (pengeluaran #'+h.idPengeluaran+')</b></div>'
+              + '<div class="kv"><span>Nilai stok (HPP)</span><b>'+rp(nilaiStokJadi(it))+'</b></div>'
+            : '<div class="kv"><span>HPP per unit</span><b>Belum ada batch pengeluaran</b></div>'; })())
     + '<div class="kv"><span>Terakhir diubah</span><b>'+fmtTglJam(it.updated_at)+'</b></div>'
     + '<div class="kv" style="border-bottom:none"><span>Status stok</span><b>'+(!isBahan ? (it.stok_saat_ini>0?"Tersedia — masih ada di gudang":"Habis — tidak ada di gudang") : stockState(it)==="ok"?"Tersedia — stok masih di atas batas minimal":stockState(it)==="low"?"Menipis — stok di bawah batas minimal, sebaiknya diajukan pengadaan":"Habis — stok kosong, perlu pengadaan segera")+'</b></div>'
-    + (state.role!=="Inventory" ? '<div class="note-box">Peran <b>'+state.role+'</b> hanya melihat data master ini — tambah/ubah data hanya untuk peran Inventory.</div>' : '')
+    
     + (isBahan && stockState(it)!=="ok" && state.role==="Inventory" ? '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button><button class="btn btn-primary" onclick="closeSheet();openPengajuanForm('+id+')">Buat pengajuan_pengadaan</button></div>' : '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>'));
 }
 function openSupplierDetail(id){
@@ -1336,7 +1370,7 @@ function renderPengguna(){
   var list = state.pengguna.filter(function(u){ return u.nama.toLowerCase().indexOf(q)>-1 || u.peran.toLowerCase().indexOf(q)>-1 || (u.email||"").toLowerCase().indexOf(q)>-1; });
   if(!list.length){ $("#penggunaList").innerHTML = '<div class="empty">Tidak ada pengguna yang cocok.</div>'; return; }
   $("#penggunaList").innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Pengguna</th><th>Nama</th><th>Peran</th><th>Telepon</th><th>Email</th><th>Kata Sandi</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody>'
-    + list.map(function(u){ var pwCell = u.password ? '<span class="pw-val" data-pw-id="'+u.id_pengguna+'">••••••</span> <button type="button" class="btn btn-ghost btn-sm pw-toggle" data-pw-toggle="'+u.id_pengguna+'">Lihat</button>' : '<span style="color:var(--muted)">—</span>'; return '<tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">'+u.id_pengguna+'</span></td><td class="td-main" data-label="Nama"><span class="t-title">'+u.nama+'</span></td><td data-label="Peran">'+u.peran+'</td><td data-label="Telepon">'+(u.telepon || "—")+'</td><td data-label="Email">'+(u.email || "—")+'</td><td data-label="Kata Sandi">'+pwCell+'</td><td data-label="Dibuat">'+fmtTglJam(u.created_at)+'</td><td data-label="Aksi"><button type="button" class="btn btn-ghost btn-sm" data-ubah-pengguna="'+u.id_pengguna+'">Ubah</button> <button type="button" class="btn btn-ghost btn-sm" data-reset-pw="'+u.id_pengguna+'">Reset password</button></td></tr>'; }).join("")
+    + list.map(function(u){ var pwCell = u.password ? '<span class="pw-val" data-pw-id="'+u.id_pengguna+'">••••••</span> <button type="button" class="btn btn-ghost btn-sm pw-toggle" data-pw-toggle="'+u.id_pengguna+'">Lihat</button>' : '<span style="color:var(--muted)">—</span>'; return '<tr style="cursor:default"><td data-label="ID Pengguna"><span class="num">'+u.id_pengguna+'</span></td><td class="td-main" data-label="Nama"><span class="t-title">'+u.nama+'</span></td><td data-label="Peran">'+u.peran+'</td><td data-label="Telepon">'+(u.telepon || "—")+'</td><td data-label="Email">'+(u.email || "—")+'</td><td data-label="Kata Sandi">'+pwCell+'</td><td data-label="Dibuat">'+fmtTglJam(u.created_at)+'</td><td data-label="Aksi"><button type="button" class="btn btn-ghost btn-sm" data-ubah-pengguna="'+u.id_pengguna+'">Ubah</button> <button type="button" class="btn btn-ghost btn-sm" data-reset-pw="'+u.id_pengguna+'">Reset password</button> <button type="button" class="btn btn-danger-ghost btn-sm" data-hapus-pengguna="'+u.id_pengguna+'">Hapus</button></td></tr>'; }).join("")
     + '</tbody></table></div>';
   /* Tombol Lihat: hanya Owner yang membuka layar ini, jadi hanya Owner yang
      bisa melihat password. Nilai ditampilkan lewat textContent (bukan
@@ -1344,6 +1378,7 @@ function renderPengguna(){
   $$("#penggunaList [data-pw-toggle]").forEach(function(btn){ btn.addEventListener("click", function(){ var id = +btn.getAttribute("data-pw-toggle"); var u = penggunaById(id); var sp = document.querySelector('[data-pw-id="'+id+'"]'); if(!u || !sp) return; var shown = btn.getAttribute("data-shown")==="1"; sp.textContent = shown ? "••••••" : (u.password || "—"); btn.textContent = shown ? "Lihat" : "Sembunyikan"; btn.setAttribute("data-shown", shown ? "0" : "1"); }); });
   $$("#penggunaList [data-ubah-pengguna]").forEach(function(btn){ btn.addEventListener("click", function(){ openUbahPengguna(+btn.getAttribute("data-ubah-pengguna")); }); });
   $$("#penggunaList [data-reset-pw]").forEach(function(btn){ btn.addEventListener("click", function(){ openResetPassword(+btn.getAttribute("data-reset-pw")); }); });
+  $$("#penggunaList [data-hapus-pengguna]").forEach(function(btn){ btn.addEventListener("click", function(){ openHapusPengguna(+btn.getAttribute("data-hapus-pengguna")); }); });
 }
 function renderTentangPengguna(){
   var tb = $("#tentangPenggunaBody"); if(!tb) return;
@@ -1352,7 +1387,7 @@ function renderTentangPengguna(){
 function openPenggunaForm(){
   if($("#sheetWrap").classList.contains("open") && $("#formPengguna")) return;
   openSheet('<h3>Tambah pengguna</h3><p class="sheet-sub">Pengguna baru — email dipakai untuk login; kata sandi bisa dilihat di tabel Pengguna (tombol Lihat).</p>'
-    + '<form id="formPengguna" style="margin-top:14px"><div class="field"><label for="fuNama">Nama</label><input id="fuNama" type="text" placeholder="cth: Siti Rahma" required /></div><div class="field"><label for="fuEmail">Email (dipakai untuk login)</label><input id="fuEmail" type="email" placeholder="cth: siti@damayauraabadi.id" required /></div><div class="form-grid"><div class="field"><label for="fuPeran">Peran</label><select id="fuPeran"><option value="Inventory">Inventory</option><option value="Produksi">Produksi</option><option value="Owner">Owner</option></select></div><div class="field"><label for="fuTelepon">Telepon</label><input id="fuTelepon" type="text" placeholder="08xx-xxxx-xxxx" /></div></div><div class="field"><label for="fuPassword">Kata sandi</label><input id="fuPassword" type="password" minlength="4" placeholder="Min. 4 karakter" required /></div>'
+    + '<form id="formPengguna" style="margin-top:14px"><div class="field"><label for="fuNama">Nama</label><input id="fuNama" type="text" placeholder="cth: Siti Rahma" required /></div><div class="field"><label for="fuEmail">Email (dipakai untuk login)</label><input id="fuEmail" type="email" placeholder="cth: inventory2@damayauraabadi.id" required /></div><div class="form-grid"><div class="field"><label for="fuPeran">Peran</label><select id="fuPeran"><option value="Inventory">Inventory</option><option value="Produksi">Produksi</option><option value="Owner">Owner</option></select></div><div class="field"><label for="fuTelepon">Telepon</label><input id="fuTelepon" type="text" placeholder="08xx-xxxx-xxxx" /></div></div><div class="field"><label for="fuPassword">Kata sandi</label><input id="fuPassword" type="password" minlength="4" placeholder="Min. 4 karakter" required /></div>'
     + '<div class="sheet-actions"><button type="button" class="btn btn-ghost" onclick="closeSheet()">Batal</button><button type="submit" class="btn btn-primary">Simpan Pengguna</button></div></form>');
 }
 
@@ -1383,6 +1418,21 @@ function openResetPassword(id){
     if(p1!==p2){ toast("Konfirmasi kata sandi tidak sama."); return; }
     u.password = p1;
     closeSheet(); renderPengguna(); toast("Password "+u.nama+" berhasil diatur ulang.");
+  });
+}
+
+function openHapusPengguna(id){
+  var u = penggunaById(id); if(!u) return;
+  if(state.role!=="Owner"){ toast("Hanya Owner yang bisa menghapus pengguna."); return; }
+  if(id === currentUserId()){ toast("Akun yang sedang dipakai login tidak bisa dihapus."); return; }
+  if(u.peran==="Owner" && state.pengguna.filter(function(x){ return x.peran==="Owner"; }).length<=1){ toast("Tidak bisa menghapus Owner terakhir."); return; }
+  openSheet('<h3>Hapus pengguna</h3><p class="sheet-sub">'+u.nama+' ('+u.peran+') — '+(u.email||"")+'</p>'
+    + '<p style="margin-top:14px;font-size:13.5px">Pengguna ini akan dihapus dan <b>tidak bisa login lagi</b>. Catatan lama yang pernah dibuat pengguna ini tetap ada, tapi namanya tampil sebagai "—".</p>'
+    + '<div class="sheet-actions"><button type="button" class="btn btn-ghost" onclick="closeSheet()">Batal</button><button type="button" class="btn btn-danger-ghost" id="btnKonfirmasiHapus">Hapus pengguna</button></div>');
+  $("#btnKonfirmasiHapus").addEventListener("click", function(){
+    state.pengguna = state.pengguna.filter(function(x){ return x.id_pengguna!==id; });
+    state.aktivitas.unshift({t:"Pengguna dihapus", s:u.nama+" · "+u.peran, c:"red"});
+    closeSheet(); renderPengguna(); renderTentangPengguna(); updateBadges(); toast(u.nama+" dihapus.");
   });
 }
 
@@ -1431,46 +1481,23 @@ function saveNego(idPengajuan, obj){
 function openPengajuanDetail(id){
   var p = state.pengajuan.filter(function(x){ return x.id_pengajuan===id; })[0]; if(!p) return;
   var canDecide = p.status_pengajuan==="Menunggu" && state.role==="Owner";
-  var exPO0 = state.po.filter(function(x){ return x.id_pengajuan===p.id_pengajuan; })[0];
-  var hargaMap = getNego(p.id_pengajuan);
-  if(exPO0) exPO0.detail.forEach(function(d){ hargaMap[d.id_bahan_baku] = d.harga_satuan; });
-  var items = '<div class="table-wrap" style="box-shadow:none;margin-top:4px"><table class="data"><thead><tr><th>ID Detail</th><th>Bahan Baku</th><th>Jumlah</th><th>Harga Satuan (Negosiasi)</th></tr></thead><tbody>'
-    + p.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); var hv = hargaMap[d.id_bahan_baku]; return '<tr style="cursor:default"><td data-label="ID Detail"><span class="num">'+d.id_detail_pengajuan+'</span></td><td data-label="Bahan Baku">'+idCell(d.id_bahan_baku, b ? b.nama_bahan_baku : "")+'</td><td data-label="Jumlah"><span class="num">'+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</span></td><td data-label="Harga Satuan (Negosiasi)">'+(hv ? '<span class="num">'+rp(hv)+'</span>' : '<span style="color:var(--muted)">— belum diisi —</span>')+'</td></tr>'; }).join("")
+  var items = '<div class="table-wrap" style="box-shadow:none;margin-top:4px"><table class="data"><thead><tr><th>ID Detail</th><th>Bahan Baku</th><th>Jumlah</th></tr></thead><tbody>'
+    + p.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); return '<tr style="cursor:default"><td data-label="ID Detail"><span class="num">'+d.id_detail_pengajuan+'</span></td><td data-label="Bahan Baku">'+idCell(d.id_bahan_baku, b ? b.nama_bahan_baku : "")+'</td><td data-label="Jumlah"><span class="num">'+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</span></td></tr>'; }).join("")
     + '</tbody></table></div>';
-  var negoPanel = "";
-  if(p.status_pengajuan==="Disetujui" || p.status_pengajuan==="Menunggu"){
-    var exPO = activePOFor(p.id_pengajuan);
-    var negoSaved = getNego(p.id_pengajuan);
-    if(!exPO && state.role==="Inventory"){
-      negoPanel = '<h4 style="margin:16px 0 4px">Tawar-menawar harga dengan supplier (langkah 4 — komunikasi supplier)</h4>'
-        + '<div class="note-box" style="margin-top:4px">Harga negosiasi per baris — diketik bebas, dipakai otomatis saat <b>Buat PO</b>.</div>'
-        + p.detail.map(function(d, idx){ var b = bahanById(d.id_bahan_baku); var v = negoSaved[d.id_bahan_baku]; return '<div class="field" style="margin-top:10px"><label for="negoHarga'+idx+'">Harga — '+(b ? b.nama_bahan_baku : "Bahan #"+d.id_bahan_baku)+' · jumlah '+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</label><input id="negoHarga'+idx+'" type="number" min="0.01" step="0.01" value="'+(v ? v : "")+'" placeholder="Ketik harga hasil negosiasi" data-harga="1" /><span class="harga-preview" data-harga-preview>'+(v > 0 ? rp(v) : "")+'</span></div>'; }).join("")
-        + '<div class="sheet-actions" style="justify-content:flex-start;margin-top:4px"><button class="btn btn-primary" id="btnSimpanNego">Simpan harga negosiasi</button></div>';
-    } else if(!exPO){
-      var savedKeys = Object.keys(negoSaved);
-      negoPanel = '<h4 style="margin:16px 0 4px">Tawar-menawar harga dengan supplier (langkah 4 — komunikasi supplier)</h4>'
-        + (savedKeys.length
-          ? savedKeys.map(function(k){ var b = bahanById(+k); return '<div class="kv"><span>'+(b ? b.nama_bahan_baku : "Bahan #"+k)+' · Harga negosiasi</span><b>'+rp(negoSaved[k])+'</b></div>'; }).join("") + '<div class="note-box" style="margin-top:8px">Harga di atas diisi peran <b>Inventory</b> dan dipakai otomatis saat Buat PO.</div>'
-          : '<div class="note-box" style="margin-top:4px">Harga negosiasi diisi oleh peran <b>Inventory</b>.</div>');
-    } else if(exPO){
-      negoPanel = '<h4 style="margin:16px 0 4px">Harga negosiasi (dari PO #'+exPO.id_po+')</h4>'
-        + exPO.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); return '<div class="kv"><span>'+(b ? b.nama_bahan_baku : "Bahan #"+d.id_bahan_baku)+'</span><b>'+rp(d.harga_satuan)+'</b></div>'; }).join("");
-    }
-  }
   var actions = "";
   if(p.status_pengajuan==="Menunggu"){
     actions = canDecide
       ? '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Nanti</button><button class="btn btn-danger-ghost" id="btnTolak">Tolak</button><button class="btn btn-primary" id="btnSetuju">Setujui</button></div>'
-      : '<div class="note-box">Pengajuan masih <b>Menunggu</b> — hanya peran <b>Owner</b> yang bisa menyetujui atau menolak.</div><div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>';
+      : '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>';
   } else if(p.status_pengajuan==="Disetujui"){
     var existingPO = activePOFor(p.id_pengajuan);
     actions = existingPO
-      ? '<div class="note-box">Pengajuan ini sudah dibuatkan <b>PO #'+existingPO.id_po+'</b> (status: '+existingPO.status_po+').</div><div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button><button class="btn btn-primary" id="btnLihatPO">Buka PO #'+existingPO.id_po+'</button></div>'
+      ? '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button><button class="btn btn-primary" id="btnLihatPO">Buka PO #'+existingPO.id_po+'</button></div>'
       : state.role==="Inventory"
-        ? '<div class="note-box">Pengajuan sudah <b>Disetujui</b> — langkah berikutnya: buat <b>PO</b> dari pengajuan ini.</div><div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button><button class="btn btn-primary" id="btnBuatPO">Buat PO</button></div>'
-        : '<div class="note-box">Pengajuan sudah <b>Disetujui</b> — PO dibuat oleh peran Inventory dari pengajuan ini.</div><div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>';
+        ? '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button><button class="btn btn-primary" id="btnBuatPO">Buat PO</button></div>'
+        : '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>';
   } else {
-    actions = '<div class="note-box">Pengajuan ini <b>ditolak</b>' + (p.catatan ? ' — catatan Owner: "'+p.catatan+'"' : '') + '. Pengajuan yang ditolak tetap tersimpan sebagai riwayat; ajukan ulang untuk membuat pengajuan baru dengan bahan yang sama.</div>'
+    actions = ''
       + '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button>'
       + (state.role==="Inventory" ? '<button class="btn btn-primary" id="btnAjukanUlang">Ajukan ulang</button>' : '')
       + '</div>';
@@ -1482,8 +1509,8 @@ function openPengajuanDetail(id){
     + '<div class="kv"><span>Tanggal pengajuan</span><b>'+fmtTglJam(p.created_at)+'</b></div>'
     + '<div class="kv"><span>Status</span><b>'+p.status_pengajuan+'</b></div>'
     + '<div class="kv"><span>Dibuat</span><b>'+fmtTglJam(p.created_at)+'</b></div>'
-    + '<h4 style="margin:16px 0 4px">Bahan yang diajukan</h4>' + items + negoPanel
-    + (p.catatan ? '<div class="note-box"><b>Catatan peninjau:</b> '+p.catatan+'</div>' : '')
+    + '<h4 style="margin:16px 0 4px">Bahan yang diajukan</h4>' + items
+    + (p.catatan ? '<div class="kv"><span>Catatan peninjau</span><b>'+p.catatan+'</b></div>' : '')
     + actions);
   var bs = $("#btnSetuju"), bt = $("#btnTolak");
   if(bs) bs.addEventListener("click", function(){ p.status_pengajuan="Disetujui"; p.id_penyetuju = currentUserId(); state.aktivitas.unshift({t:"Pengajuan #"+p.id_pengajuan+" disetujui", s:"Disetujui oleh "+namaPengguna(p.id_penyetuju)+" · siap dibuatkan PO", c:"green"}); closeSheet(); renderPengajuan(); updateBadges(); toast("Pengajuan #"+p.id_pengajuan+" disetujui — lanjut ke PO."); });
@@ -1507,14 +1534,6 @@ function openPengajuanDetail(id){
     state.pengajuan.unshift({id_pengajuan:newId, id_pengaju:currentUserId(), id_penyetuju:null, tanggal_pengajuan:todayStr(), status_pengajuan:"Menunggu", created_at:nowStamp(), detail:p.detail.map(function(d, idx){ return {id_detail_pengajuan:detBase + idx, id_bahan_baku:d.id_bahan_baku, jumlah:d.jumlah}; })});
     state.aktivitas.unshift({t:"Pengajuan #"+newId+" dibuat (ajukan ulang)", s:"Diajukan oleh "+namaPengguna(currentUserId())+" · dari pengajuan #"+p.id_pengajuan+" yang ditolak", c:"amber"});
     closeSheet(); renderPengajuan(); updateBadges(); toast("Pengajuan #"+newId+" dibuat — status: Menunggu.");
-  });
-  var bn = $("#btnSimpanNego");
-  if(bn) bn.addEventListener("click", function(){
-    var obj = {};
-    p.detail.forEach(function(d, idx){ var hv = $("#negoHarga"+idx); var v = hv ? parseFloat(hv.value) : NaN; if(v > 0) obj[d.id_bahan_baku] = v; });
-    saveNego(p.id_pengajuan, obj);
-    toast("Harga negosiasi disimpan — dipakai otomatis saat Buat PO.");
-    openPengajuanDetail(p.id_pengajuan);
   });
   var bl = $("#btnLihatPO");
   if(bl) bl.addEventListener("click", function(){ var ex = activePOFor(p.id_pengajuan); closeSheet(); if(ex) openPODetail(ex.id_po); });
@@ -1580,15 +1599,14 @@ function openPODetail(id){
   var ownerCanSet = p.status_po==="Diterima" && state.role==="Owner";
   var payPanel = "";
   if(isCancelled){
-    payPanel = '<div class="note-box">PO ini <b>Dibatalkan</b> — stok tidak berubah, dan pengajuan #'+p.id_pengajuan+' dapat dibuatkan PO baru.</div>';
+    payPanel = '';
   } else if(ownerCanSet){
     payPanel = '<h4 style="margin:16px 0 4px">Atur pembayaran</h4>'
       + '<p class="sheet-sub">PO sudah <b>Diterima</b> — pilih <b>Belum Bayar</b> atau <b>Lunas</b>, lalu simpan.</p>'
       + '<div class="field" style="margin-top:10px;max-width:280px"><label for="selStatusBayar">Status pembayaran</label><select id="selStatusBayar"><option value="Belum Bayar"'+(p.status_pembayaran==="Belum Bayar" ? " selected" : "")+'>Belum Bayar</option><option value="Lunas"'+(p.status_pembayaran==="Lunas" ? " selected" : "")+'>Lunas</option></select></div>'
       + '<div class="sheet-actions" style="justify-content:flex-start;margin-top:8px"><button class="btn btn-primary" id="btnSimpanBayar">Simpan status pembayaran</button></div>';
   } else if(p.status_pembayaran==="Lunas"){
-    payPanel = '<h4 style="margin:16px 0 4px">Pembayaran</h4>'
-      + '<div class="note-box">PO ini sudah <b>Lunas</b> — tidak ada pembayaran yang perlu dicatat lagi.</div>';
+    payPanel = '';
   } else if(canPay){
     payPanel = '<h4 style="margin:16px 0 4px">Pembayaran — tandai lunas</h4>'
       + '<p class="sheet-sub">PO sudah <b>Diterima</b> dan pembayaran masih <b>Belum Bayar</b>.</p>'
@@ -1604,15 +1622,15 @@ function openPODetail(id){
     /* Owner, tapi status_po masih Diproses: gate waktu tetap berlaku —
        select pengaturan hanya tampil setelah Diterima; di sini catatan
        terkunci, sama seperti peran lain. */
-    payPanel = '<div class="note-box">Pembayaran saat ini: <b>'+p.status_pembayaran+'</b> — baru bisa diatur <b>setelah PO Diterima</b>.</div>';
+    payPanel = '';
   } else {
-    payPanel = '<div class="note-box">Pembayaran saat ini: <b>'+p.status_pembayaran+'</b>.'+(p.status_po!=="Diterima" ? ' Pembayaran hanya bisa dicatat <b>setelah PO Diterima</b>.' : '')+'</div>';
+    payPanel = '';
   }
   var canReceive = isOpen && state.role==="Inventory";
   var actions = canReceive
     ? '<div class="field" style="margin-top:14px"><label for="rcvCatatan">Catatan pemeriksaan</label><textarea id="rcvCatatan" rows="2" placeholder="Hasil pemeriksaan barang saat diterima…"></textarea></div><p class="sheet-sub">Pembayaran tidak diubah di langkah penerimaan ini — dicatat terpisah lewat tombol <b>Tandai Lunas</b> setelah PO Diterima.</p><div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Nanti Saja</button><button class="btn btn-primary" id="btnTerimaPO">Konfirmasi Penerimaan</button></div>'
     : isOpen
-      ? '<div class="note-box">PO masih <b>Diproses</b> — penerimaan barang dicatat oleh peran Inventory.</div><div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>'
+      ? '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>'
       : '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>';
   var cancelRow = (isOpen && state.role==="Inventory")
     ? '<div class="sheet-actions" style="justify-content:flex-start"><button class="btn btn-danger-ghost" id="btnBatalPO">Batalkan PO</button></div>'
@@ -1628,7 +1646,7 @@ function openPODetail(id){
     + '<div class="kv"><span>Pembayaran</span><b>'+p.status_pembayaran+'</b></div>'
     + '<div class="kv"><span>Dibuat</span><b>'+fmtTglJam(p.created_at)+'</b></div>'
     + '<h4 style="margin:16px 0 4px">Barang yang dipesan</h4>' + items + '<div class="kv"><span>Total pemesanan</span><b>'+rp(p.detail.reduce(function(a,d){ return a + (+d.jumlah_dipesan||0)*(+d.harga_satuan||0); }, 0))+'</b></div>'
-    + (p.catatan_pemeriksaan ? '<div class="note-box"><b>Catatan pemeriksaan:</b> '+p.catatan_pemeriksaan+'</div>' : '')
+    + (p.catatan_pemeriksaan ? '<div class="kv"><span>Catatan pemeriksaan</span><b>'+p.catatan_pemeriksaan+'</b></div>' : '')
     + payPanel + actions + cancelRow);
   var bb2 = $("#btnTandaiLunas");
   if(bb2 && !bb2.disabled) bb2.addEventListener("click", function(){
@@ -1698,16 +1716,16 @@ function openPODetail(id){
 /* PRODUKSI */
 $("#btnAddProduksi").addEventListener("click", function(){ openProduksiForm(); });
 function renderProduksi(){
-  $("#produksiList").innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Pengeluaran</th><th>No. Batch Produksi</th><th>Barang Jadi</th><th>Target Produksi</th><th>Petugas Produksi</th><th>Petugas Inventory</th><th>Tanggal Keluar</th></tr></thead><tbody>'
-    + state.produksi.map(function(p){ var bj = jadiById(p.id_barang_jadi); return '<tr data-prod="'+p.id_pengeluaran+'"><td data-label="ID Pengeluaran"><span class="num">'+p.id_pengeluaran+'</span></td><td data-label="No. Batch Produksi">'+p.no_batch_produksi+'</td><td data-label="Barang Jadi">'+idCell(p.id_barang_jadi, bj ? bj.nama_barang_jadi : "")+'</td><td data-label="Target Produksi"><span class="num">'+fmt(p.jumlah_target_produksi)+'</span></td><td data-label="Petugas Produksi">'+idCell(p.id_karyawan_produksi, namaPengguna(p.id_karyawan_produksi))+'</td><td data-label="Petugas Inventory">'+idCell(p.id_karyawan_inventory, namaPengguna(p.id_karyawan_inventory))+'</td><td data-label="Tanggal Keluar">'+fmtTglJam(p.tanggal_keluar)+'</td></tr>'; }).join("")
+  $("#produksiList").innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Pengeluaran</th><th>No. Batch Produksi</th><th>Barang Jadi</th><th>Target Produksi</th><th>Total HPP Bahan</th><th>HPP per Unit</th><th>Petugas Produksi</th><th>Petugas Inventory</th><th>Tanggal Keluar</th></tr></thead><tbody>'
+    + state.produksi.map(function(p){ var bj = jadiById(p.id_barang_jadi); var totHpp = p.detail.reduce(function(a,d){ return a + (+d.jumlah||0)*(+d.harga_satuan_bahan||0); }, 0); var perUnit = (+p.jumlah_target_produksi||0)>0 ? totHpp/(+p.jumlah_target_produksi) : 0; return '<tr data-prod="'+p.id_pengeluaran+'"><td data-label="ID Pengeluaran"><span class="num">'+p.id_pengeluaran+'</span></td><td data-label="No. Batch Produksi">'+p.no_batch_produksi+'</td><td data-label="Barang Jadi">'+idCell(p.id_barang_jadi, bj ? bj.nama_barang_jadi : "")+'</td><td data-label="Target Produksi"><span class="num">'+fmt(p.jumlah_target_produksi)+'</span></td><td data-label="Total HPP Bahan"><b>'+rp(totHpp)+'</b></td><td data-label="HPP per Unit">'+rp(perUnit)+'</td><td data-label="Petugas Produksi">'+idCell(p.id_karyawan_produksi, namaPengguna(p.id_karyawan_produksi))+'</td><td data-label="Petugas Inventory">'+idCell(p.id_karyawan_inventory, namaPengguna(p.id_karyawan_inventory))+'</td><td data-label="Tanggal Keluar">'+fmtTglJam(p.tanggal_keluar)+'</td></tr>'; }).join("")
     + '</tbody></table></div>';
   $$("#produksiList [data-prod]").forEach(function(el){ el.addEventListener("click", function(){ openProduksiDetail(+el.getAttribute("data-prod")); }); });
 }
 function openProduksiDetail(id){
   var p = state.produksi.filter(function(x){ return x.id_pengeluaran===id; })[0]; if(!p) return;
   var bj = jadiById(p.id_barang_jadi);
-  var items = '<div class="table-wrap" style="box-shadow:none;margin-top:4px"><table class="data"><thead><tr><th>ID Detail</th><th>Bahan Baku</th><th>Jumlah</th><th>Harga Satuan Bahan</th></tr></thead><tbody>'
-    + p.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); return '<tr style="cursor:default"><td data-label="ID Detail"><span class="num">'+d.id_detail_pengeluaran+'</span></td><td data-label="Bahan Baku">'+idCell(d.id_bahan_baku, b ? b.nama_bahan_baku : "")+'</td><td data-label="Jumlah"><span class="num">− '+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</span></td><td data-label="Harga Satuan Bahan">'+rp(d.harga_satuan_bahan)+'</td></tr>'; }).join("")
+  var items = '<div class="table-wrap" style="box-shadow:none;margin-top:4px"><table class="data"><thead><tr><th>ID Detail</th><th>Bahan Baku</th><th>Jumlah</th><th>Harga Rata-Rata Bahan</th></tr></thead><tbody>'
+    + p.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); return '<tr style="cursor:default"><td data-label="ID Detail"><span class="num">'+d.id_detail_pengeluaran+'</span></td><td data-label="Bahan Baku">'+idCell(d.id_bahan_baku, b ? b.nama_bahan_baku : "")+'</td><td data-label="Jumlah"><span class="num">− '+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</span></td><td data-label="Harga Rata-Rata Bahan">'+rp(d.harga_satuan_bahan)+'</td></tr>'; }).join("")
     + '</tbody></table></div>';
   openSheet('<h3>Pengeluaran #'+p.id_pengeluaran+'</h3><p class="sheet-sub">Batch '+p.no_batch_produksi+'</p>'
     + '<div class="kv" style="margin-top:10px"><span>ID</span><b>'+p.id_pengeluaran+'</b></div>'
@@ -1718,8 +1736,8 @@ function openProduksiDetail(id){
     + '<div class="kv"><span>Petugas inventory</span><b>'+namaPengguna(p.id_karyawan_inventory)+'</b></div>'
     + '<div class="kv"><span>Tanggal keluar</span><b>'+fmtTgl(p.tanggal_keluar)+'</b></div>'
     + '<div class="kv"><span>Dibuat</span><b>'+fmtTglJam(p.created_at)+'</b></div>'
-    + '<h4 style="margin:14px 0 2px">Bahan yang dikeluarkan</h4>' + items + '<div class="kv"><span>Total nilai bahan</span><b>'+rp(p.detail.reduce(function(a,d){ return a + (+d.jumlah||0)*(+d.harga_satuan_bahan||0); }, 0))+'</b></div>'
-    + '<div class="note-box">Stok bahan baku <b>berkurang otomatis</b>; hasil produksi <b>menambah stok barang jadi</b>.</div>'
+    + '<h4 style="margin:14px 0 2px">Bahan yang dikeluarkan</h4>' + items + '<div class="kv"><span>Total HPP bahan</span><b>'+rp(p.detail.reduce(function(a,d){ return a + (+d.jumlah||0)*(+d.harga_satuan_bahan||0); }, 0))+'</b></div>'
+    + '<div class="kv"><span>HPP per unit barang jadi</span><b>'+rp((+p.jumlah_target_produksi||0) > 0 ? (p.detail.reduce(function(a,d){ return a + (+d.jumlah||0)*(+d.harga_satuan_bahan||0); }, 0) / (+p.jumlah_target_produksi)) : 0)+'</b></div>'
     + '<div class="sheet-actions"><button class="btn btn-ghost" onclick="closeSheet()">Tutup</button></div>');
 }
 
@@ -1743,15 +1761,17 @@ function renderLaporan(){
     ["PO sedang diproses", state.po.filter(function(p){ return p.status_po==="Diproses"; }).length + " baris", "chip-info"],
     ["PO belum dibayar", state.po.filter(function(p){ return p.status_pembayaran==="Belum Bayar"; }).length + " baris", "chip-wait"],
     ["Pengeluaran bahan baku tercatat", state.produksi.length + " baris", "chip-info"],
-    ["Jenis barang jadi", state.jadi.length + " baris", "chip-ok"]
+    ["Jenis barang jadi", state.jadi.length + " baris", "chip-ok"],
+    ["Total nilai stok bahan baku (HPP)", rp(totalNilaiBahan()), "chip-info"],
+    ["Total nilai stok barang jadi (HPP)", rp(totalNilaiJadi()), "chip-info"]
   ];
   $("#laporanList").innerHTML = '<div class="table-wrap"><table class="data"><thead><tr><th>Ringkasan</th><th>Jumlah Baris</th></tr></thead><tbody>'
     + rows.map(function(r){ return '<tr style="cursor:default"><td class="td-main" data-label="Ringkasan"><span class="t-title" style="font-size:13px">'+r[0]+'</span></td><td data-label="Jumlah Baris"><span class="chip '+r[2]+'">'+r[1]+'</span></td></tr>'; }).join("")
     + '</tbody></table></div>';
 }
 $("#downloadCsv").addEventListener("click", function(){
-  var lines = ["id_bahan_baku,nama_bahan_baku,satuan,stok_saat_ini,stok_minimal,updated_at"];
-  state.bahan.forEach(function(b){ lines.push(b.id_bahan_baku+',"'+b.nama_bahan_baku+'",'+b.satuan+','+b.stok_saat_ini+','+b.stok_minimal+',"'+b.updated_at+'"'); });
+  var lines = ["id_bahan_baku,nama_bahan_baku,satuan,stok_saat_ini,stok_minimal,hpp_per_satuan,nilai_stok_hpp,updated_at"];
+  state.bahan.forEach(function(b){ lines.push(b.id_bahan_baku+',"'+b.nama_bahan_baku+'",'+b.satuan+','+b.stok_saat_ini+','+b.stok_minimal+','+Math.round(hppBahan(b))+','+Math.round(nilaiStokBahan(b))+',"'+b.updated_at+'"'); });
   var blob = new Blob([lines.join("\n")], {type:"text/csv"});
   var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "laporan-stok-damay-aura-abadi.csv"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
@@ -1791,11 +1811,15 @@ function nextId(arr, key){ return arr.reduce(function(a,x){ return Math.max(a, x
         (supplier/id/stok berbeda, pengajuan id 1–2, PO id 1) sehingga file
         unduhan dan layar saling bertentangan.
         (P9, 16 Nov 2026: file unduhan kini = database.sql versi deploy —
-        seed pengguna Rina/Budi/Sari/Damay — sengaja berbeda dari seed demo
-        di halaman ini (Rani/Bima/Damay/Dedi).)
+        seed pengguna Rina/Budi/Sari/Damay — email basis peran, Owner davidsetiawan@ —
+        sengaja berbeda dari seed demo di halaman ini (Rani/Bima/Damay/Dedi).)
    AU-4 chipFor: entri yatim "Selesai" dihapus — bukan nilai ENUM mana pun.
-   AU-5 hargaTerakhirBahan melewati PO Dibatalkan: harga dari PO batal
-        tidak boleh jadi dasar harga_satuan_bahan pengeluaran baru.
+   AU-5 hargaRataRataBahan (REVISI Nov 2026, menggantikan hargaTerakhirBahan):
+        harga_satuan_bahan pengeluaran = RATA-RATA TERTIMBANG harga beli
+        bahan yang tersedia — SUM(jumlah_diterima x harga_satuan) /
+        SUM(jumlah_diterima) dari PO yang sudah Diterima, kondisi Rusak
+        dilewati (tidak masuk stok); PO Dibatalkan tidak pernah jadi dasar
+        harga. Tidak ada lagi input harga manual di Catat Pengeluaran.
    AU-6 status_pembayaran mengikuti ATURAN DEPLOY (endpoint pay_po):
         pembayaran hanya setelah penerimaan — tombol Tandai Lunas hanya
         aktif bila status_po = Diterima + status_pembayaran = Belum Bayar
@@ -1829,26 +1853,41 @@ function openPengajuanForm(preselectId){
   openSheet('<h3>Buat pengajuan</h3><p class="sheet-sub">Pengajuan baru — status awal Menunggu.</p>'
     + '<form id="formPengajuan" style="margin-top:16px"><div class="field"><label for="fpBahan">Bahan baku</label><select id="fpBahan">'+bahanOptions(preselectId)+'</select></div>'
     + '<div class="field"><label for="fpQty">Jumlah</label><input id="fpQty" type="number" min="0.01" step="0.01" value="50" required /></div>'
-    + '<div class="field"><label for="fpHarga">Harga satuan (hasil negosiasi — opsional)</label><input id="fpHarga" type="number" min="0.01" step="0.01" placeholder="Ketik harga hasil negosiasi dengan supplier" data-harga="1" /><span class="harga-preview" data-harga-preview></span></div>'
     + '<div class="sheet-actions"><button type="button" class="btn btn-ghost" onclick="closeSheet()">Batal</button><button type="submit" class="btn btn-primary">Kirim pengajuan</button></div></form>');
 }
-/* harga_satuan_bahan untuk detail_pengeluaran_bahan_baku diambil dari
-   harga_satuan hasil negosiasi pada detail_pemesanan_pembelian TERBARU untuk
-   bahan itu (state.po terurut terbaru dulu) — tidak ada daftar harga paten.
-   PO yang Dibatalkan dilewati: harganya tidak pernah berlaku (AU-5). */
-function hargaTerakhirBahan(idBahan){
-  for(var i=0; i<state.po.length; i++){
-    if(state.po[i].status_po==="Dibatalkan") continue;
-    var det = state.po[i].detail;
-    for(var j=0; j<det.length; j++){ if(det[j].id_bahan_baku===idBahan && det[j].harga_satuan>0) return det[j].harga_satuan; }
-  }
+/* harga_satuan_bahan untuk detail_pengeluaran_bahan_baku dihitung sebagai
+   RATA-RATA TERTIMBANG harga beli bahan yang tersedia (dasar HPP):
+   SUM(jumlah_diterima x harga_satuan) / SUM(jumlah_diterima) dari seluruh
+   detail PO yang sudah Diterima dan kondisinya bukan Rusak (barang Rusak
+   tidak pernah masuk stok). Bila bahan belum pernah diterima, dipakai
+   rata-rata sederhana harga_satuan dari PO yang tidak Dibatalkan; bila
+   belum ada PO sama sekali, hasilnya 0. Tidak ada daftar harga paten dan
+   tidak ada input harga manual di form pengeluaran. */
+function hargaRataRataBahan(idBahan){
+  var nilai = 0, qty = 0;
+  state.po.forEach(function(p){
+    if(p.status_po!=="Diterima") return;
+    p.detail.forEach(function(d){
+      if(d.id_bahan_baku===idBahan && d.kondisi!=="Rusak" && (+d.jumlah_diterima||0) > 0){
+        nilai += (+d.jumlah_diterima) * (+d.harga_satuan||0);
+        qty += (+d.jumlah_diterima);
+      }
+    });
+  });
+  if(qty > 0) return Math.round((nilai / qty) * 100) / 100;
+  var hs = [];
+  state.po.forEach(function(p){
+    if(p.status_po==="Dibatalkan") return;
+    p.detail.forEach(function(d){ if(d.id_bahan_baku===idBahan && (+d.harga_satuan||0) > 0) hs.push(+d.harga_satuan); });
+  });
+  if(hs.length) return Math.round((hs.reduce(function(a,b){ return a + b; }, 0) / hs.length) * 100) / 100;
   return 0;
 }
 function openProduksiForm(){
   if($("#sheetWrap").classList.contains("open") && $("#formProduksi")) return;
   var jadiOpts = state.jadi.map(function(j){ return '<option value="'+j.id_barang_jadi+'">'+j.nama_barang_jadi+'</option>'; }).join("");
   var batchNo = "BATCH-2611-" + String(state.produksi.length + 1).padStart(2, "0");
-  openSheet('<h3>Catat pengeluaran</h3><p class="sheet-sub">Satu barang jadi bisa memakai banyak bahan baku — tambah satu baris per bahan.</p>'
+  openSheet('<h3>Catat pengeluaran</h3><p class="sheet-sub">Satu barang jadi bisa memakai banyak bahan baku — tambah satu baris per bahan. Harga bahan tidak diisi manual: sistem memakai rata-rata harga beli bahan yang tersedia untuk menghitung HPP.</p>'
     + '<form id="formProduksi" style="margin-top:14px"><div class="form-grid"><div class="field"><label for="fdBatch">No. batch produksi</label><input id="fdBatch" type="text" value="'+batchNo+'" required /></div><div class="field"><label for="fdJadi">Barang jadi</label><select id="fdJadi">'+jadiOpts+'</select></div><div class="field"><label for="fdTarget">Target produksi</label><input id="fdTarget" type="number" min="1" step="1" value="20" required /></div></div>'
     + '<h4 style="margin:6px 0 8px">Bahan baku yang dikeluarkan</h4><div id="fdBahanRows"></div>'
     + '<button type="button" class="btn btn-ghost btn-sm" id="fdAddBahan" style="margin-top:2px">+ Tambah bahan baku</button>'
@@ -1899,12 +1938,9 @@ document.addEventListener("submit", function(e){
     var bid = +$("#fpBahan").value, bhn = bahanById(bid);
     var qtyVal = parseFloat($("#fpQty").value);
     if(!(qtyVal > 0)){ toast("jumlah harus lebih dari 0 — pengajuan tidak disimpan."); releaseSubmit(f); return; }
-    if($("#fpHarga").value.trim() !== "" && !(parseFloat($("#fpHarga").value) > 0)){ toast("Harga satuan harus lebih dari 0 bila diisi — pengajuan tidak disimpan."); releaseSubmit(f); return; }
     var newId = nextId(state.pengajuan, "id_pengajuan");
     var detId = nextId(state.pengajuan.reduce(function(a,p){ return a.concat(p.detail); }, []), "id_detail_pengajuan");
     state.pengajuan.unshift({id_pengajuan:newId, id_pengaju:currentUserId(), id_penyetuju:null, tanggal_pengajuan:todayStr(), status_pengajuan:"Menunggu", created_at:nowStamp(), detail:[{id_detail_pengajuan:detId, id_bahan_baku:bid, jumlah:+$("#fpQty").value}]});
-    var fpHarga = parseFloat($("#fpHarga").value);
-    if(fpHarga > 0){ var negoBaru = {}; negoBaru[bid] = fpHarga; saveNego(newId, negoBaru); }
     state.aktivitas.unshift({t:"Pengajuan #"+newId+" dibuat", s:"Diajukan oleh "+namaPengguna(currentUserId())+" · "+(bhn ? bhn.nama_bahan_baku : "")+" · Menunggu", c:"amber"});
     closeSheet(); renderPengajuan(); updateBadges(); go("pengajuan"); toast("Pengajuan #"+newId+" dibuat — status: Menunggu.");
     return;
@@ -1966,7 +2002,7 @@ document.addEventListener("submit", function(e){
     var jdi = jadiById(jid); if(jdi){ jdi.stok_saat_ini += target; jdi.updated_at = "2026-11-08 (hari ini)"; }
     var newId2 = nextId(state.produksi, "id_pengeluaran");
     var detBase2 = nextId(state.produksi.reduce(function(a,p){ return a.concat(p.detail); }, []), "id_detail_pengeluaran");
-    var details2 = rows.map(function(rw, idx){ return {id_detail_pengeluaran:detBase2 + idx, id_bahan_baku:rw.id_bahan_baku, jumlah:rw.jumlah, harga_satuan_bahan:hargaTerakhirBahan(rw.id_bahan_baku)}; });
+    var details2 = rows.map(function(rw, idx){ return {id_detail_pengeluaran:detBase2 + idx, id_bahan_baku:rw.id_bahan_baku, jumlah:rw.jumlah, harga_satuan_bahan:hargaRataRataBahan(rw.id_bahan_baku)}; });
     state.produksi.unshift({id_pengeluaran:newId2, no_batch_produksi:$("#fdBatch").value, id_barang_jadi:jid, jumlah_target_produksi:target, id_karyawan_produksi:(state.role==="Produksi" ? currentUserId() : 2), id_karyawan_inventory:(state.role==="Inventory" ? currentUserId() : 1), tanggal_keluar:"2026-11-08 (hari ini)", created_at:"2026-11-08 (hari ini)", detail:details2});
     state.aktivitas.unshift({t:"Pengeluaran #"+newId2+" dicatat", s:"Batch "+$("#fdBatch").value+" · "+rows.map(function(rw){ var b=state.bahan.filter(function(x){ return x.id_bahan_baku==rw.id_bahan_baku; })[0]; return (b?b.nama_bahan_baku:"Bahan #"+rw.id_bahan_baku)+" −"+fmt(rw.jumlah); }).join(" · ")+" · target produksi "+target, c:"blue"});
     closeSheet(); renderProduksi(); updateBadges(); go("produksi"); toast("Pengeluaran #"+newId2+" dicatat — "+rows.length+" bahan baku, stok berkurang, barang jadi +"+target+".");
