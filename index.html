@@ -908,7 +908,7 @@ var state = {
     {id_pengguna:5, nama:"Dedi Kurnia", peran:"Produksi", telepon:"0821-4455-9031", password:"produksi1234", email:"produksi2@damayauraabadi.id", created_at:"2026-09-15 10:20"}
   ],
   bahan: [
-    {id_bahan_baku:1, nama_bahan_baku:"Kain Katun Premium", satuan:"meter", stok_saat_ini:120, stok_minimal:50, updated_at:"2026-11-08 08:15"},
+    {id_bahan_baku:1, nama_bahan_baku:"Kain Katun Premium", satuan:"meter", stok_saat_ini:170, stok_minimal:50, updated_at:"2026-11-08 08:15"},
     {id_bahan_baku:2, nama_bahan_baku:"Busa Memory Foam 5 cm", satuan:"lembar", stok_saat_ini:18, stok_minimal:30, updated_at:"2026-11-07 16:40"},
     {id_bahan_baku:3, nama_bahan_baku:"Herbal Kering (Jahe & Kunyit)", satuan:"kg", stok_saat_ini:9.5, stok_minimal:15, updated_at:"2026-11-08 07:50"},
     {id_bahan_baku:4, nama_bahan_baku:"Resleting YKK 40 cm", satuan:"pcs", stok_saat_ini:340, stok_minimal:100, updated_at:"2026-11-06 11:05"},
@@ -941,6 +941,9 @@ var state = {
     {id_pengajuan:9, id_pengaju:1, id_penyetuju:4, tanggal_pengajuan:"2026-10-29", status_pengajuan:"Disetujui", created_at:"2026-10-29 08:30", detail:[{id_detail_pengajuan:25, id_bahan_baku:2, jumlah:40}]}
   ],
   po: [
+    /* Contoh stok baru untuk gambaran HPP FIFO: Kain stok lama 120 meter
+       @Rp42.000 + stok baru PO #10 50 meter @Rp50.000 = stok 170 meter. */
+    {id_po:10, id_pengajuan:12, id_supplier:1, id_karyawan_inventory:1, no_nota_supplier:"INV/TN/2315", tanggal_terima:"2026-11-09 09:00", status_po:"Diterima", status_pembayaran:"Lunas", catatan_pemeriksaan:"Harga kain naik dari pembelian sebelumnya.", created_at:"2026-11-08 10:00", detail:[{id_detail_po:23, id_bahan_baku:1, jumlah_dipesan:50, jumlah_diterima:50, harga_satuan:50000, kondisi:"Sesuai"}]},
     {id_po:9, id_pengajuan:12, id_supplier:1, id_karyawan_inventory:1, no_nota_supplier:"INV/TN/2211", tanggal_terima:null, status_po:"Diproses", status_pembayaran:"Belum Bayar", catatan_pemeriksaan:"", created_at:"2026-11-05 09:12", detail:[{id_detail_po:21, id_bahan_baku:1, jumlah_dipesan:150, jumlah_diterima:0, harga_satuan:42000, kondisi:null},{id_detail_po:22, id_bahan_baku:4, jumlah_dipesan:200, jumlah_diterima:0, harga_satuan:6500, kondisi:null}]},
     {id_po:8, id_pengajuan:10, id_supplier:2, id_karyawan_inventory:1, no_nota_supplier:"INV/HS/0871", tanggal_terima:"2026-11-05 10:24", status_po:"Diterima", status_pembayaran:"Lunas", catatan_pemeriksaan:"Kualitas herbal bagus, kadar air sesuai.", created_at:"2026-11-03 15:40", detail:[{id_detail_po:20, id_bahan_baku:3, jumlah_dipesan:20, jumlah_diterima:20, harga_satuan:95000, kondisi:"Sesuai"}]},
     {id_po:7, id_pengajuan:9, id_supplier:3, id_karyawan_inventory:1, no_nota_supplier:"INV/BJ/0450", tanggal_terima:"2026-11-01 09:10", status_po:"Diterima", status_pembayaran:"Lunas", catatan_pemeriksaan:"4 lembar rusak dalam perjalanan dari supplier — sudah dikonfirmasi, diganti di PO berikutnya.", created_at:"2026-10-29 13:26", detail:[{id_detail_po:19, id_bahan_baku:2, jumlah_dipesan:40, jumlah_diterima:36, harga_satuan:78000, kondisi:"Kurang"}]}
