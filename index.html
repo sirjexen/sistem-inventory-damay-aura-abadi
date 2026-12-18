@@ -970,13 +970,75 @@ document.addEventListener("input", function(e){
   pv.textContent = (v > 0) ? rp(v) : "";
 });
 function fmt(n){ return Number(n).toLocaleString("id-ID",{maximumFractionDigits:2}); }
-/* HPP di bidang Inventory (18 Des 2026): HPP bahan = harga rata-rata
-   tertimbang harga beli yang tersedia (harga_rata_rata dari server; di mode
-   DEMO dihitung dari PO oleh hargaRataRataBahan). Nilai stok = stok x HPP.
-   HPP barang jadi = HPP per unit dari batch pengeluaran TERAKHIR untuk
-   barang jadi itu (total HPP bahan batch / target produksi). */
-function hppBahan(it){ var v = (it && it.harga_rata_rata!=null) ? +it.harga_rata_rata : hargaRataRataBahan(it.id_bahan_baku); return v||0; }
-function nilaiStokBahan(it){ return (+it.stok_saat_ini||0) * hppBahan(it); }
+/* HPP di bidang Inventory + Produksi (catatan Rexha via WA, 18 Des 2026):
+   harga stok lama dan stok baru PASTI berbeda, jadi stok dipisah per lot
+   harga beli dan HPP produksi dihitung FIFO — stok lama dipakai duluan
+   dengan harga lamanya, sisanya mengambil stok baru (lot PO berikutnya)
+   dengan harga barunya. Bukan rata-rata semua stok.
+   Lot tersisa direkonstruksi dari data yang ada: stok awal (stok lama)
+   = stok_saat_ini - total diterima PO + total keluar; lot stok baru =
+   tiap penerimaan PO (Diterima, bukan Rusak) urut tanggal terima.
+   Pengeluaran yang sudah tercatat mengonsumsi lot dari yang tertua.
+   Harga stok lama diambil dari harga pengeluaran paling awal bahan itu
+   (atau harga PO paling awal bila belum pernah keluar). */
+function hargaStokLama(idBahan){
+  var keluar = state.produksi.slice().sort(function(a,b){ return a.id_pengeluaran-b.id_pengeluaran; });
+  for(var i=0;i<keluar.length;i++){ var d=keluar[i].detail.filter(function(x){ return x.id_bahan_baku===idBahan && (+x.harga_satuan_bahan||0)>0; })[0]; if(d) return +d.harga_satuan_bahan; }
+  var pos = state.po.slice().sort(function(a,b){ return a.id_po-b.id_po; });
+  for(var j=0;j<pos.length;j++){ if(pos[j].status_po==="Dibatalkan") continue; var e=pos[j].detail.filter(function(x){ return x.id_bahan_baku===idBahan && (+x.harga_satuan||0)>0; })[0]; if(e) return +e.harga_satuan; }
+  return 0;
+}
+function lotStokBahan(it){
+  var diterima = [];
+  state.po.filter(function(p){ return p.status_po==="Diterima"; })
+    .sort(function(a,b){ return String(a.tanggal_terima||"").localeCompare(String(b.tanggal_terima||"")) || a.id_po-b.id_po; })
+    .forEach(function(p){ p.detail.forEach(function(d){
+      if(d.id_bahan_baku===it.id_bahan_baku && d.kondisi!=="Rusak" && (+d.jumlah_diterima||0)>0)
+        diterima.push({jenis:"baru", label:"Stok baru · PO #"+p.id_po, tanggal:p.tanggal_terima, qty:+d.jumlah_diterima, harga:+d.harga_satuan||0});
+    }); });
+  var totDiterima = diterima.reduce(function(a,l){ return a+l.qty; },0);
+  var totKeluar = state.produksi.reduce(function(a,p){ return a + p.detail.filter(function(d){ return d.id_bahan_baku===it.id_bahan_baku; }).reduce(function(x,d){ return x+(+d.jumlah||0); },0); },0);
+  var stokAwal = (+it.stok_saat_ini||0) - totDiterima + totKeluar;
+  var lots = [];
+  if(stokAwal > 0.0001) lots.push({jenis:"lama", label:"Stok lama", tanggal:null, qty:stokAwal, harga:hargaStokLama(it.id_bahan_baku)});
+  lots = lots.concat(diterima);
+  /* Pengeluaran tercatat mengonsumsi FIFO dari lot tertua. */
+  var sisaKeluar = totKeluar;
+  lots.forEach(function(l){ var pakai=Math.min(l.qty, Math.max(sisaKeluar,0)); l.qty-=pakai; sisaKeluar-=pakai; });
+  lots = lots.filter(function(l){ return l.qty>0.0001; });
+  /* Data demo/lama bisa tidak konsisten (stok tercatat lebih kecil dari
+     sisa lot): potong kelebihan dari lot tertua, seolah sudah terpakai. */
+  var totLot = lots.reduce(function(a,l){ return a+l.qty; },0);
+  var lebih = totLot - (+it.stok_saat_ini||0);
+  if(lebih > 0.0001){ lots.forEach(function(l){ var potong=Math.min(l.qty, Math.max(lebih,0)); l.qty-=potong; lebih-=potong; }); lots=lots.filter(function(l){ return l.qty>0.0001; }); }
+  return lots;
+}
+function ringkasLot(it){
+  var lots=lotStokBahan(it);
+  var lama=lots.filter(function(l){ return l.jenis==="lama"; });
+  var baru=lots.filter(function(l){ return l.jenis==="baru"; });
+  var sum=function(a){ return a.reduce(function(x,l){ return x+l.qty; },0); };
+  var nilai=function(a){ return a.reduce(function(x,l){ return x+l.qty*l.harga; },0); };
+  return {lots:lots, qtyLama:sum(lama), nilaiLama:nilai(lama), hargaLama:lama.length?lama[0].harga:0,
+          qtyBaru:sum(baru), nilaiBaru:nilai(baru),
+          hargaBaruMin:baru.length?Math.min.apply(null,baru.map(function(l){ return l.harga; })):0,
+          hargaBaruMax:baru.length?Math.max.apply(null,baru.map(function(l){ return l.harga; })):0,
+          nilaiTotal:nilai(lots)};
+}
+function nilaiStokBahan(it){ return ringkasLot(it).nilaiTotal; }
+/* Biaya HPP FIFO untuk mengeluarkan sejumlah bahan: stok lama dulu,
+   lalu stok baru lot demi lot. Mengembalikan rincian per lot. */
+function biayaKeluarFifo(it, jumlah){
+  var lots=lotStokBahan(it), sisa=+jumlah||0, rincian=[], total=0;
+  lots.forEach(function(l){
+    if(sisa<=0.0001) return;
+    var pakai=Math.min(l.qty, sisa);
+    rincian.push({jenis:l.jenis, label:l.label, qty:pakai, harga:l.harga, nilai:pakai*l.harga});
+    total+=pakai*l.harga; sisa-=pakai;
+  });
+  return {rincian:rincian, total:total, kurang:Math.max(sisa,0),
+          hargaSatuan:(+jumlah||0)>0 ? total/(+jumlah) : 0};
+}
 function hppJadi(it){
   var batches = state.produksi.filter(function(p){ return p.id_barang_jadi===it.id_barang_jadi && (+p.jumlah_target_produksi||0)>0; })
     .sort(function(a,b){ return b.id_pengeluaran - a.id_pengeluaran; });
@@ -1281,7 +1343,7 @@ function renderStok(){
   $$("#stokTabs .tab").forEach(function(x){ x.style.display = canAccess(x.getAttribute("data-tab")) ? "" : "none"; });
   $$(".snav").forEach(function(el){ var k = el.getAttribute("data-nav"); if(k==="bahan" || k==="jadi" || k==="supplier") el.classList.toggle("active", k===state.stokTab); });
   var heads = {
-    bahan:["Bahan Baku","HPP per satuan dari rata-rata tertimbang harga beli. Klik baris untuk detail."],
+    bahan:["Bahan Baku","Stok dipisah stok lama dan stok baru menurut harga belinya — HPP produksi FIFO, stok lama dipakai duluan. Klik baris untuk rincian lot."],
     jadi:["Barang Jadi","Stok barang jadi di gudang beserta HPP per unit dari batch terakhir. Klik baris untuk detail."],
     supplier:["Supplier","Klik baris untuk detail."]
   };
@@ -1302,11 +1364,11 @@ function renderStok(){
     if(!list.length) html = '<div class="empty">Tidak ada hasil untuk pencarian ini.</div>';
   } else if(state.stokTab==="bahan"){
     var list2 = state.bahan.filter(function(i){ return i.nama_bahan_baku.toLowerCase().indexOf(q)>-1; });
-    html = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Bahan</th><th>Nama Bahan</th><th>Satuan</th><th>Stok Saat Ini</th><th>Stok Minimal</th><th>HPP per Satuan</th><th>Nilai Stok (HPP)</th><th>Terakhir Diperbarui</th><th>Status</th></tr></thead><tbody>'
-      + list2.map(function(it){ var hpp=hppBahan(it); return '<tr data-item="bahan:'+it.id_bahan_baku+'"><td data-label="ID Bahan"><span class="num">'+it.id_bahan_baku+'</span></td><td class="td-main" data-label="Nama Bahan"><span class="t-title">'+it.nama_bahan_baku+'</span></td><td data-label="Satuan">'+it.satuan+'</td><td data-label="Stok Saat Ini"><div><span class="num">'+fmt(it.stok_saat_ini)+'</span>'+stockBar(it)+'</div></td><td data-label="Stok Minimal">'+fmt(it.stok_minimal)+'</td><td data-label="HPP per Satuan">'+(hpp>0?rp(hpp):'<span style="color:var(--muted)">Belum ada harga beli</span>')+'</td><td data-label="Nilai Stok (HPP)"><b>'+rp(nilaiStokBahan(it))+'</b></td><td data-label="Terakhir Diperbarui">'+fmtTglJam(it.updated_at)+'</td><td data-label="Status">'+stockChip(it)+'</td></tr>'; }).join("")
+    html = '<div class="table-wrap"><table class="data"><thead><tr><th>ID Bahan</th><th>Nama Bahan</th><th>Satuan</th><th>Stok Saat Ini</th><th>Stok Minimal</th><th>Stok Lama (HPP)</th><th>Stok Baru (HPP)</th><th>Nilai Stok (HPP)</th><th>Terakhir Diperbarui</th><th>Status</th></tr></thead><tbody>'
+      + list2.map(function(it){ var r=ringkasLot(it); var lamaTx=r.qtyLama>0?(fmt(r.qtyLama)+' '+it.satuan+'<br><small>'+(r.hargaLama>0?rp(r.hargaLama)+' / '+it.satuan:'harga belum tercatat')+'</small>'):'<span style="color:var(--muted)">— habis —</span>'; var baruTx=r.qtyBaru>0?(fmt(r.qtyBaru)+' '+it.satuan+'<br><small>'+(r.hargaBaruMin===r.hargaBaruMax?rp(r.hargaBaruMin)+' / '+it.satuan:rp(r.hargaBaruMin)+'–'+rp(r.hargaBaruMax)+' / '+it.satuan)+'</small>'):'<span style="color:var(--muted)">— belum ada —</span>'; return '<tr data-item="bahan:'+it.id_bahan_baku+'"><td data-label="ID Bahan"><span class="num">'+it.id_bahan_baku+'</span></td><td class="td-main" data-label="Nama Bahan"><span class="t-title">'+it.nama_bahan_baku+'</span></td><td data-label="Satuan">'+it.satuan+'</td><td data-label="Stok Saat Ini"><div><span class="num">'+fmt(it.stok_saat_ini)+'</span>'+stockBar(it)+'</div></td><td data-label="Stok Minimal">'+fmt(it.stok_minimal)+'</td><td data-label="Stok Lama (HPP)">'+lamaTx+'</td><td data-label="Stok Baru (HPP)">'+baruTx+'</td><td data-label="Nilai Stok (HPP)"><b>'+rp(r.nilaiTotal)+'</b></td><td data-label="Terakhir Diperbarui">'+fmtTglJam(it.updated_at)+'</td><td data-label="Status">'+stockChip(it)+'</td></tr>'; }).join("")
       + '</tbody></table></div>';
     if(!list2.length) html = '<div class="empty">Tidak ada hasil untuk pencarian ini.</div>';
-    var tanpaHarga = state.bahan.filter(function(x){ return hppBahan(x)<=0; }).length;
+    var tanpaHarga = state.bahan.filter(function(x){ return ringkasLot(x).nilaiTotal<=0 && (+x.stok_saat_ini||0)>0; }).length;
     html = '<div class="report-total"><div><small>Total nilai stok bahan baku (HPP)</small><b>'+rp(totalNilaiBahan())+'</b></div><div><small>Jenis bahan baku</small><b>'+state.bahan.length+'</b></div><div style="text-align:right"><small>Belum ada harga beli (HPP kosong)</small><b style="font-size:14px">'+tanpaHarga+' jenis</b></div></div>' + html;
   } else {
     var list3 = state.jadi.filter(function(i){ return i.nama_barang_jadi.toLowerCase().indexOf(q)>-1; });
@@ -1337,8 +1399,9 @@ function openItemDetail(key){
     + '<div class="kv"><span>Stok saat ini</span><b>'+fmt(it.stok_saat_ini)+' '+it.satuan+'</b></div>'
     + (isBahan ? '<div class="kv"><span>Stok minimal</span><b>'+fmt(it.stok_minimal)+' '+it.satuan+'</b></div>' : '')
     + (isBahan
-        ? '<div class="kv"><span>HPP per satuan</span><b>'+(hppBahan(it)>0?rp(hppBahan(it))+' / '+it.satuan:'Belum ada harga beli')+'</b></div>'
-          + '<div class="kv"><span>Nilai stok (HPP)</span><b>'+rp(nilaiStokBahan(it))+'</b></div>'
+        ? (function(){ var r=ringkasLot(it); var lotRows=r.lots.length?r.lots.map(function(l){ return '<div class="kv"><span>'+l.label+(l.tanggal?' · '+fmtTglJam(l.tanggal):'')+'</span><b>'+fmt(l.qty)+' '+it.satuan+' × '+(l.harga>0?rp(l.harga):'harga belum tercatat')+' = '+rp(l.qty*l.harga)+'</b></div>'; }).join(""):'<div class="kv"><span>Lot stok</span><b>Stok kosong</b></div>';
+            return '<h4 style="margin:14px 0 2px">Stok lama &amp; stok baru (FIFO — lama dipakai duluan)</h4>'+lotRows
+              + '<div class="kv"><span>Nilai stok (HPP)</span><b>'+rp(r.nilaiTotal)+'</b></div>'; })()
         : (function(){ var h=hppJadi(it); return h
             ? '<div class="kv"><span>HPP per unit</span><b>'+rp(h.perUnit)+' / '+it.satuan+'</b></div>'
               + '<div class="kv"><span>Sumber HPP</span><b>Batch '+h.batch+' (pengeluaran #'+h.idPengeluaran+')</b></div>'
@@ -1724,8 +1787,8 @@ function renderProduksi(){
 function openProduksiDetail(id){
   var p = state.produksi.filter(function(x){ return x.id_pengeluaran===id; })[0]; if(!p) return;
   var bj = jadiById(p.id_barang_jadi);
-  var items = '<div class="table-wrap" style="box-shadow:none;margin-top:4px"><table class="data"><thead><tr><th>ID Detail</th><th>Bahan Baku</th><th>Jumlah</th><th>Harga Rata-Rata Bahan</th></tr></thead><tbody>'
-    + p.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); return '<tr style="cursor:default"><td data-label="ID Detail"><span class="num">'+d.id_detail_pengeluaran+'</span></td><td data-label="Bahan Baku">'+idCell(d.id_bahan_baku, b ? b.nama_bahan_baku : "")+'</td><td data-label="Jumlah"><span class="num">− '+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</span></td><td data-label="Harga Rata-Rata Bahan">'+rp(d.harga_satuan_bahan)+'</td></tr>'; }).join("")
+  var items = '<div class="table-wrap" style="box-shadow:none;margin-top:4px"><table class="data"><thead><tr><th>ID Detail</th><th>Bahan Baku</th><th>Jumlah</th><th>Harga Satuan Bahan (FIFO)</th></tr></thead><tbody>'
+    + p.detail.map(function(d){ var b = bahanById(d.id_bahan_baku); return '<tr style="cursor:default"><td data-label="ID Detail"><span class="num">'+d.id_detail_pengeluaran+'</span></td><td data-label="Bahan Baku">'+idCell(d.id_bahan_baku, b ? b.nama_bahan_baku : "")+'</td><td data-label="Jumlah"><span class="num">− '+fmt(d.jumlah)+' '+(b ? b.satuan : "")+'</span></td><td data-label="Harga Satuan Bahan (FIFO)">'+rp(d.harga_satuan_bahan)+'</td></tr>'; }).join("")
     + '</tbody></table></div>';
   openSheet('<h3>Pengeluaran #'+p.id_pengeluaran+'</h3><p class="sheet-sub">Batch '+p.no_batch_produksi+'</p>'
     + '<div class="kv" style="margin-top:10px"><span>ID</span><b>'+p.id_pengeluaran+'</b></div>'
@@ -1770,8 +1833,8 @@ function renderLaporan(){
     + '</tbody></table></div>';
 }
 $("#downloadCsv").addEventListener("click", function(){
-  var lines = ["id_bahan_baku,nama_bahan_baku,satuan,stok_saat_ini,stok_minimal,hpp_per_satuan,nilai_stok_hpp,updated_at"];
-  state.bahan.forEach(function(b){ lines.push(b.id_bahan_baku+',"'+b.nama_bahan_baku+'",'+b.satuan+','+b.stok_saat_ini+','+b.stok_minimal+','+Math.round(hppBahan(b))+','+Math.round(nilaiStokBahan(b))+',"'+b.updated_at+'"'); });
+  var lines = ["id_bahan_baku,nama_bahan_baku,satuan,stok_saat_ini,stok_minimal,stok_lama,harga_stok_lama,stok_baru,nilai_stok_hpp,updated_at"];
+  state.bahan.forEach(function(b){ lines.push(b.id_bahan_baku+',"'+b.nama_bahan_baku+'",'+b.satuan+','+b.stok_saat_ini+','+b.stok_minimal+','+ringkasLot(b).qtyLama+','+Math.round(ringkasLot(b).hargaLama)+','+ringkasLot(b).qtyBaru+','+Math.round(nilaiStokBahan(b))+',"'+b.updated_at+'"'); });
   var blob = new Blob([lines.join("\n")], {type:"text/csv"});
   var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "laporan-stok-damay-aura-abadi.csv"; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
@@ -1814,12 +1877,12 @@ function nextId(arr, key){ return arr.reduce(function(a,x){ return Math.max(a, x
         seed pengguna Rina/Budi/Sari/Damay — email basis peran, Owner davidsetiawan@ —
         sengaja berbeda dari seed demo di halaman ini (Rani/Bima/Damay/Dedi).)
    AU-4 chipFor: entri yatim "Selesai" dihapus — bukan nilai ENUM mana pun.
-   AU-5 hargaRataRataBahan (REVISI Nov 2026, menggantikan hargaTerakhirBahan):
-        harga_satuan_bahan pengeluaran = RATA-RATA TERTIMBANG harga beli
-        bahan yang tersedia — SUM(jumlah_diterima x harga_satuan) /
-        SUM(jumlah_diterima) dari PO yang sudah Diterima, kondisi Rusak
-        dilewati (tidak masuk stok); PO Dibatalkan tidak pernah jadi dasar
-        harga. Tidak ada lagi input harga manual di Catat Pengeluaran.
+   AU-5 HPP FIFO stok lama/baru (catatan Rexha 18 Des 2026, menggantikan
+        rata-rata tertimbang Nov 2026): stok dipisah per lot harga beli —
+        stok lama (stok awal) dan stok baru (lot penerimaan PO, kondisi
+        Rusak dilewati). harga_satuan_bahan pengeluaran = biaya FIFO
+        (stok lama dulu dengan harga lamanya, sisanya stok baru dengan
+        harga barunya) dibagi jumlah keluar. Tidak ada input harga manual.
    AU-6 status_pembayaran mengikuti ATURAN DEPLOY (endpoint pay_po):
         pembayaran hanya setelah penerimaan — tombol Tandai Lunas hanya
         aktif bila status_po = Diterima + status_pembayaran = Belum Bayar
@@ -1855,42 +1918,15 @@ function openPengajuanForm(preselectId){
     + '<div class="field"><label for="fpQty">Jumlah</label><input id="fpQty" type="number" min="0.01" step="0.01" value="50" required /></div>'
     + '<div class="sheet-actions"><button type="button" class="btn btn-ghost" onclick="closeSheet()">Batal</button><button type="submit" class="btn btn-primary">Kirim pengajuan</button></div></form>');
 }
-/* harga_satuan_bahan untuk detail_pengeluaran_bahan_baku dihitung sebagai
-   RATA-RATA TERTIMBANG harga beli bahan yang tersedia (dasar HPP):
-   SUM(jumlah_diterima x harga_satuan) / SUM(jumlah_diterima) dari seluruh
-   detail PO yang sudah Diterima dan kondisinya bukan Rusak (barang Rusak
-   tidak pernah masuk stok). Bila bahan belum pernah diterima, dipakai
-   rata-rata sederhana harga_satuan dari PO yang tidak Dibatalkan; bila
-   belum ada PO sama sekali, hasilnya 0. Tidak ada daftar harga paten dan
-   tidak ada input harga manual di form pengeluaran. */
-function hargaRataRataBahan(idBahan){
-  var nilai = 0, qty = 0;
-  state.po.forEach(function(p){
-    if(p.status_po!=="Diterima") return;
-    p.detail.forEach(function(d){
-      if(d.id_bahan_baku===idBahan && d.kondisi!=="Rusak" && (+d.jumlah_diterima||0) > 0){
-        nilai += (+d.jumlah_diterima) * (+d.harga_satuan||0);
-        qty += (+d.jumlah_diterima);
-      }
-    });
-  });
-  if(qty > 0) return Math.round((nilai / qty) * 100) / 100;
-  var hs = [];
-  state.po.forEach(function(p){
-    if(p.status_po==="Dibatalkan") return;
-    p.detail.forEach(function(d){ if(d.id_bahan_baku===idBahan && (+d.harga_satuan||0) > 0) hs.push(+d.harga_satuan); });
-  });
-  if(hs.length) return Math.round((hs.reduce(function(a,b){ return a + b; }, 0) / hs.length) * 100) / 100;
-  return 0;
-}
 function openProduksiForm(){
   if($("#sheetWrap").classList.contains("open") && $("#formProduksi")) return;
   var jadiOpts = state.jadi.map(function(j){ return '<option value="'+j.id_barang_jadi+'">'+j.nama_barang_jadi+'</option>'; }).join("");
   var batchNo = "BATCH-2611-" + String(state.produksi.length + 1).padStart(2, "0");
-  openSheet('<h3>Catat pengeluaran</h3><p class="sheet-sub">Satu barang jadi bisa memakai banyak bahan baku — tambah satu baris per bahan. Harga bahan tidak diisi manual: sistem memakai rata-rata harga beli bahan yang tersedia untuk menghitung HPP.</p>'
+  openSheet('<h3>Catat pengeluaran</h3><p class="sheet-sub">Satu barang jadi bisa memakai banyak bahan baku — tambah satu baris per bahan. Harga bahan tidak diisi manual: HPP dihitung FIFO — stok lama dipakai duluan dengan harga lamanya, sisanya stok baru dengan harga barunya. Pratinjau HPP di bawah berubah mengikuti jumlah yang diisi.</p>'
     + '<form id="formProduksi" style="margin-top:14px"><div class="form-grid"><div class="field"><label for="fdBatch">No. batch produksi</label><input id="fdBatch" type="text" value="'+batchNo+'" required /></div><div class="field"><label for="fdJadi">Barang jadi</label><select id="fdJadi">'+jadiOpts+'</select></div><div class="field"><label for="fdTarget">Target produksi</label><input id="fdTarget" type="number" min="1" step="1" value="20" required /></div></div>'
     + '<h4 style="margin:6px 0 8px">Bahan baku yang dikeluarkan</h4><div id="fdBahanRows"></div>'
     + '<button type="button" class="btn btn-ghost btn-sm" id="fdAddBahan" style="margin-top:2px">+ Tambah bahan baku</button>'
+    + '<div id="fdHppPreview" style="margin-top:14px"></div>'
     + '<div class="sheet-actions"><button type="button" class="btn btn-ghost" onclick="closeSheet()">Batal</button><button type="submit" class="btn btn-primary">Catat Pengeluaran</button></div></form>');
   /* Baris bahan dinamis: tiap baris = satu baris detail_pengeluaran_bahan_baku
      (id_bahan_baku + jumlah). Minimal satu baris — baris terakhir tidak bisa
@@ -1903,11 +1939,30 @@ function openProduksiForm(){
     row.innerHTML = '<div class="field" style="margin-bottom:0"><label>Bahan baku</label><select class="fdBahan">'+bahanOptions()+'</select></div><div class="field" style="margin-bottom:0"><label>Jumlah</label><input class="fdQty" type="number" min="0.01" step="0.01" value="10" required /></div><div class="field" style="margin-bottom:0"><label>Satuan</label><input class="fdSatuan" type="text" readonly tabindex="-1" value="" /></div><button type="button" class="btn btn-danger-ghost btn-sm fdDel" title="Hapus baris bahan" aria-label="Hapus baris bahan" style="padding:8px 0">✕</button>';
     wrap.appendChild(row);
     var syncSatuan = function(){ var b = bahanById(+row.querySelector(".fdBahan").value); row.querySelector(".fdSatuan").value = b ? (b.satuan || "") : ""; };
-    row.querySelector(".fdBahan").addEventListener("change", syncSatuan); syncSatuan();
-    row.querySelector(".fdDel").addEventListener("click", function(){ if(wrap.querySelectorAll(".fd-row").length>1) row.remove(); else toast("Minimal satu bahan baku — baris terakhir tidak bisa dihapus."); });
+    row.querySelector(".fdBahan").addEventListener("change", function(){ syncSatuan(); renderHppPreview(); }); syncSatuan();
+    row.querySelector(".fdQty").addEventListener("input", renderHppPreview);
+    row.querySelector(".fdDel").addEventListener("click", function(){ if(wrap.querySelectorAll(".fd-row").length>1){ row.remove(); renderHppPreview(); } else toast("Minimal satu bahan baku — baris terakhir tidak bisa dihapus."); });
+  };
+  /* Pratinjau HPP produksi (FIFO stok lama -> stok baru) */
+  window.renderHppPreview = function(){
+    var box=$("#fdHppPreview"); if(!box) return;
+    var target=+($("#fdTarget").value||0), total=0, html='<h4 style="margin:0 0 2px">Pratinjau HPP produksi (FIFO)</h4>';
+    $$("#fdBahanRows .fd-row").forEach(function(row){
+      var b=bahanById(+row.querySelector(".fdBahan").value); if(!b) return;
+      var qty=+row.querySelector(".fdQty").value||0;
+      var biaya=biayaKeluarFifo(b, qty); total+=biaya.total;
+      var rincian=biaya.rincian.map(function(r){ return (r.jenis==="lama"?"Stok lama":"Stok baru")+' '+fmt(r.qty)+' '+b.satuan+' × '+rp(r.harga); }).join(' + ') || '—';
+      html+='<div class="kv"><span>'+b.nama_bahan_baku+'<br><small>'+rincian+'</small></span><b>'+rp(biaya.total)+'</b></div>';
+      if(biaya.kurang>0.0001) html+='<div class="kv"><span style="color:var(--red)">Stok '+b.nama_bahan_baku+' kurang '+fmt(biaya.kurang)+' '+b.satuan+'</span><b></b></div>';
+    });
+    html+='<div class="kv"><span>Total HPP bahan</span><b>'+rp(total)+'</b></div>'
+        + '<div class="kv" style="border-bottom:none"><span>HPP per unit barang jadi</span><b>'+(target>0?rp(total/target):'— isi target produksi —')+'</b></div>';
+    box.innerHTML=html;
   };
   addRow();
-  $("#fdAddBahan").addEventListener("click", addRow);
+  $("#fdAddBahan").addEventListener("click", function(){ addRow(); renderHppPreview(); });
+  $("#fdTarget").addEventListener("input", renderHppPreview);
+  renderHppPreview();
 }
 function openStokForm(){
   openSheet('<h3>Tambah bahan baku / barang jadi</h3><p class="sheet-sub">Data master baru.</p>'
@@ -2002,7 +2057,7 @@ document.addEventListener("submit", function(e){
     var jdi = jadiById(jid); if(jdi){ jdi.stok_saat_ini += target; jdi.updated_at = "2026-11-08 (hari ini)"; }
     var newId2 = nextId(state.produksi, "id_pengeluaran");
     var detBase2 = nextId(state.produksi.reduce(function(a,p){ return a.concat(p.detail); }, []), "id_detail_pengeluaran");
-    var details2 = rows.map(function(rw, idx){ return {id_detail_pengeluaran:detBase2 + idx, id_bahan_baku:rw.id_bahan_baku, jumlah:rw.jumlah, harga_satuan_bahan:hargaRataRataBahan(rw.id_bahan_baku)}; });
+    var details2 = rows.map(function(rw, idx){ return {id_detail_pengeluaran:detBase2 + idx, id_bahan_baku:rw.id_bahan_baku, jumlah:rw.jumlah, harga_satuan_bahan:biayaKeluarFifo(bahanById(rw.id_bahan_baku), rw.jumlah).hargaSatuan}; });
     state.produksi.unshift({id_pengeluaran:newId2, no_batch_produksi:$("#fdBatch").value, id_barang_jadi:jid, jumlah_target_produksi:target, id_karyawan_produksi:(state.role==="Produksi" ? currentUserId() : 2), id_karyawan_inventory:(state.role==="Inventory" ? currentUserId() : 1), tanggal_keluar:"2026-11-08 (hari ini)", created_at:"2026-11-08 (hari ini)", detail:details2});
     state.aktivitas.unshift({t:"Pengeluaran #"+newId2+" dicatat", s:"Batch "+$("#fdBatch").value+" · "+rows.map(function(rw){ var b=state.bahan.filter(function(x){ return x.id_bahan_baku==rw.id_bahan_baku; })[0]; return (b?b.nama_bahan_baku:"Bahan #"+rw.id_bahan_baku)+" −"+fmt(rw.jumlah); }).join(" · ")+" · target produksi "+target, c:"blue"});
     closeSheet(); renderProduksi(); updateBadges(); go("produksi"); toast("Pengeluaran #"+newId2+" dicatat — "+rows.length+" bahan baku, stok berkurang, barang jadi +"+target+".");
